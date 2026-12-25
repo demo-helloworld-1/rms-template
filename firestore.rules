@@ -1,0 +1,54 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner() {
+      return request.auth != null
+        && request.auth.token.email == "REPLACE_WITH_OWNER_GMAIL@gmail.com"
+        && request.auth.token.email_verified == true;
+    }
+
+    function staffAccess() {
+      return get(/databases/$(database)/documents/private/staffAccess).data;
+    }
+
+    function isValidStaff() {
+      let sessionPath = /databases/$(database)/documents/staff_sessions/$(request.auth.uid);
+      return request.auth != null
+        && exists(sessionPath)
+        && get(sessionPath).data.code == staffAccess().code
+        && staffAccess().expiresAt > request.time;
+    }
+
+    // Public Menu: Everyone reads; STRICTLY Owner-only for all writes (including Sold Out)
+    match /config/menu {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+
+    // Orders / Bills: Owner has full access; Valid Staff can read & create bills
+    match /orders/{orderId} {
+      allow read, create: if isOwner() || isValidStaff();
+      allow update, delete: if isOwner();
+    }
+
+    // Staff 6-Digit Daily Code: Strictly Owner only
+    match /private/staffAccess {
+      allow read, write: if isOwner();
+    }
+
+    // Staff Session Registration: Device must submit matching active 6-digit code
+    match /staff_sessions/{uid} {
+      allow read: if isOwner() || (request.auth != null && request.auth.uid == uid);
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.code == staffAccess().code
+        && staffAccess().expiresAt > request.time;
+      allow delete: if isOwner();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

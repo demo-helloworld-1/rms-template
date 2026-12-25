@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Menu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="icon" href="assets/icons/curry-leaf.svg" type="image/svg+xml">
+</head>
+<body class="customer">
+  <div class="phone">
+    <header class="banner">
+      <div class="doodles" aria-hidden="true">
+        <img src="assets/doodles/masala-dosa.svg" alt="" style="left:6.9px;top:4.8px">
+        <img src="assets/doodles/curry-leaf-sprig.svg" alt="" style="left:5.5px;top:128.9px">
+        <img src="assets/doodles/banana-leaf.svg" alt="" style="right:4.1px;top:12.3px">
+        <img src="assets/doodles/idli.svg" alt="" style="right:29.1px;top:5.5px">
+        <img src="assets/doodles/ring-vada.svg" alt="" style="right:12.8px;top:14.8px">
+        <img src="assets/doodles/davara.svg" alt="" style="right:5.8px;top:152.6px">
+        <img src="assets/doodles/steel-tumbler.svg" alt="" style="right:12px;top:128.6px">
+        <img src="assets/doodles/coffee-steam.svg" alt="" style="right:21.3px;top:113.5px">
+      </div>
+      <p class="banner-kicker">SOUTH INDIAN KITCHEN</p>
+      <h1 id="restaurant-name">&nbsp;</h1>
+      <p class="banner-tagline" id="tagline" hidden></p>
+      <p class="banner-timings" id="timings" hidden></p>
+      <p class="banner-imprint">THE MENU</p>
+    </header>
+
+    <div class="menu-controls" id="controls">
+      <label class="search search-large">
+        <img src="assets/icons/search.svg" alt="">
+        <input type="search" id="search" placeholder="Search dishes" aria-label="Search dishes" autocomplete="off">
+      </label>
+      <div class="diet-filters" id="diet-filters" role="group" aria-label="Diet filter">
+        <button type="button" class="pill" data-diet="all" aria-pressed="true">All</button>
+        <button type="button" class="pill" data-diet="veg" aria-pressed="false"><span class="dot dot-veg"></span>Veg</button>
+        <button type="button" class="pill" data-diet="nonveg" aria-pressed="false"><span class="dot dot-nonveg"></span>Non-Veg</button>
+        <button type="button" class="pill" data-diet="egg" aria-pressed="false"><span class="dot dot-egg"></span>Egg</button>
+      </div>
+      <nav class="category-tabs" id="tabs" aria-label="Categories"></nav>
+    </div>
+
+    <main class="dish-list" id="dish-list" aria-live="polite">
+      <p class="empty">Loading menu…</p>
+    </main>
+
+    <footer class="menu-footer">PRICES IN INR&nbsp; •&nbsp; ASK US ABOUT ALLERGENS</footer>
+    <p class="demo-note" id="demo-note" hidden>Demo mode — <a href="admin.html">open the restaurant portal</a></p>
+  </div>
+  <script type="module" src="js/menu-app.js"></script>
+</body>
+</html>

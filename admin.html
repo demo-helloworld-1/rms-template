@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Restaurant Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Fraunces:opsz,wght@9..144,600&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="icon" href="assets/icons/curry-leaf.svg" type="image/svg+xml">
+</head>
+<body class="portal-page">
+  <p class="page-status" id="page-status">Loading…</p>
+
+  <main class="login" id="login" hidden>
+    <div class="masthead">
+      <span class="leaf-seal"><img src="assets/icons/curry-leaf.svg" alt=""></span>
+      <p class="masthead-name" data-restaurant-name></p>
+      <p class="masthead-kicker">SOUTH INDIAN KITCHEN</p>
+    </div>
+    <div class="card login-card">
+      <div>
+        <h1>Welcome back</h1>
+        <p class="muted">Sign in to access the restaurant portal.</p>
+      </div>
+      <hr>
+      <div class="stack">
+        <p class="kicker green">OWNER ACCESS</p>
+        <button type="button" class="btn btn-outline btn-block google" id="owner-login"><b>G</b> Sign in with Google</button>
+      </div>
+      <hr>
+      <form class="stack" id="staff-login">
+        <p class="kicker green">STAFF ACCESS</p>
+        <p class="label" id="code-label">6-Digit Daily Code</p>
+        <div class="code-input" id="code-input" role="group" aria-labelledby="code-label"></div>
+        <p class="hint">Ask the owner for today’s code.</p>
+        <button type="submit" class="btn btn-primary btn-block">Continue as staff →</button>
+      </form>
+      <p class="form-error" id="login-error" role="alert" hidden></p>
+      <p class="demo-note" id="login-demo" hidden></p>
+    </div>
+    <p class="masthead-footer">RESTAURANT PORTAL&nbsp; /&nbsp; TEAM ACCESS</p>
+  </main>
+
+  <div id="portal" hidden>
+    <header class="topbar">
+      <div class="brand">
+        <p class="brand-name" data-restaurant-name></p>
+        <p class="kicker green">RESTAURANT PORTAL</p>
+      </div>
+      <nav class="portal-tabs" id="portal-tabs" aria-label="Portal">
+        <a href="#billing" data-view="billing">Quick Billing</a>
+        <a href="#menu" data-view="menu" data-owner>Menu Manager</a>
+        <a href="#code" data-view="code" data-owner>Staff Code</a>
+      </nav>
+      <div class="session">
+        <span class="status-dot"></span><span id="session-label"></span>
+        <button type="button" class="btn btn-outline btn-small" id="sign-out">Sign out</button>
+      </div>
+    </header>
+    <p class="demo-bar" id="demo-bar" hidden>Demo mode — data stays in this browser. Add your Firebase settings in js/firebase-config.js to go live.</p>
+
+    <!-- Quick billing -->
+    <main class="workspace" id="view-billing">
+      <div class="page-heading">
+        <div>
+          <p class="kicker">COUNTER&nbsp; /&nbsp; SERVICE</p>
+          <h1>Quick billing</h1>
+          <p class="muted">Add dishes to the bill, then save and print.</p>
+        </div>
+        <div class="service-date">
+          <p class="kicker green">CURRENT SERVICE</p>
+          <p data-today-long></p>
+        </div>
+      </div>
+
+      <div class="billing-grid">
+        <section class="card catalog" aria-labelledby="catalog-title">
+          <div class="card-heading">
+            <h2 id="catalog-title">Dish catalog</h2>
+            <span class="count green" id="available-count"></span>
+          </div>
+          <label class="search">
+            <img src="assets/icons/search.svg" alt="">
+            <input type="search" id="catalog-search" placeholder="Search dishes" aria-label="Search dishes" autocomplete="off">
+          </label>
+          <div class="chips" id="catalog-categories" role="group" aria-label="Category"></div>
+          <div class="dish-grid" id="dish-grid"></div>
+        </section>
+
+        <section class="card current-bill" id="current-bill" aria-labelledby="bill-title">
+          <div class="card-heading">
+            <h2 id="bill-title">Current bill</h2>
+            <span class="kicker" id="bill-number"></span>
+          </div>
+          <div class="segmented" id="order-type" role="group" aria-label="Order type">
+            <button type="button" data-type="Dine-In" aria-pressed="true">Table</button>
+            <button type="button" data-type="Parcel" aria-pressed="false">Parcel</button>
+          </div>
+          <div class="bill-meta">
+            <select id="table-select" aria-label="Table number"></select>
+            <span id="item-count"></span>
+          </div>
+          <ul class="bill-lines" id="bill-lines"></ul>
+          <div class="bill-total">
+            <span>Total</span>
+            <strong id="bill-total"></strong>
+          </div>
+          <button type="button" class="btn btn-primary btn-block btn-large" id="save-bill">
+            <img src="assets/icons/printer.svg" alt=""> <span>Save &amp; Print Bill</span>
+          </button>
+          <div class="bill-secondary">
+            <button type="button" class="btn btn-outline" id="print-kot">Print KOT</button>
+            <button type="button" class="btn btn-outline" id="clear-bill">Clear bill</button>
+          </div>
+        </section>
+
+        <section class="card sales" aria-labelledby="sales-title">
+          <p class="kicker green">AT THE COUNTER</p>
+          <h2 id="sales-title">Today’s sales</h2>
+          <div class="sales-total">
+            <strong id="sales-total"></strong>
+            <span class="green" id="sales-count"></span>
+          </div>
+          <p class="muted sales-split" id="sales-split"></p>
+        </section>
+
+        <section class="card recent" aria-labelledby="recent-title">
+          <div class="card-heading">
+            <h2 id="recent-title">Recent bills</h2>
+            <label class="date-filter" data-owner>Date <input type="date" id="bill-date"></label>
+          </div>
+          <div class="ledger">
+            <table>
+              <thead><tr><th>BILL</th><th>ORDER TYPE</th><th>TIME</th><th class="num">AMOUNT</th><th><span class="visually-hidden">Re-print</span></th></tr></thead>
+              <tbody id="bill-rows"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+      <a class="view-bill" id="view-bill" href="#current-bill" hidden></a>
+    </main>
+
+    <!-- Menu manager -->
+    <main class="workspace" id="view-menu" hidden>
+      <div class="page-heading">
+        <div>
+          <p class="kicker">OWNER TOOLS&nbsp; /&nbsp; RESTAURANT PORTAL</p>
+          <h1>Menu manager</h1>
+          <p class="muted">Edit dishes and keep availability up to date on the QR menu.</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="add-dish">+ Add dish</button>
+      </div>
+
+      <p class="setup-banner" id="setup-banner" hidden><strong>Set up your menu.</strong> Paste your menu JSON under Initial setup below, or add dishes one at a time.</p>
+
+      <section class="card inventory" aria-label="Menu items">
+        <div class="toolbar">
+          <label class="search">
+            <img src="assets/icons/search.svg" alt="">
+            <input type="search" id="menu-search" placeholder="Search menu" aria-label="Search menu" autocomplete="off">
+          </label>
+          <span class="count" id="dish-count"></span>
+          <select id="menu-category" aria-label="Filter by category"></select>
+        </div>
+        <table class="menu-table">
+          <thead><tr><th>DISH</th><th>CATEGORY</th><th>DIET</th><th>PRICE</th><th>SOLD OUT</th><th class="num">ACTION</th></tr></thead>
+          <tbody id="menu-rows"></tbody>
+        </table>
+      </section>
+      <p class="muted footnote">Sold-out dishes remain visible on the QR menu but can’t be added to a bill.</p>
+
+      <details class="card settings" id="settings">
+        <summary id="settings-summary">Advanced settings</summary>
+        <form class="stack" id="details-form">
+          <h3>Restaurant details</h3>
+          <div class="field-row">
+            <label class="field">Restaurant name<input name="restaurantName" required maxlength="80"></label>
+            <label class="field">Tagline (optional)<input name="tagline" maxlength="120"></label>
+            <label class="field">Timings (optional)<input name="timings" maxlength="80" placeholder="7 am – 10 pm"></label>
+          </div>
+          <button type="submit" class="btn btn-outline">Save details</button>
+        </form>
+        <hr>
+        <form class="stack" id="import-form">
+          <h3>Bulk JSON import</h3>
+          <p class="muted">Photograph your printed menu, give the photo and the AI prompt to ChatGPT, Gemini or Claude, then paste the JSON it returns. Importing replaces all dishes.</p>
+          <button type="button" class="btn btn-outline" id="copy-prompt">Copy AI prompt</button>
+          <textarea id="import-json" rows="10" aria-label="Menu JSON" spellcheck="false" placeholder='{ "restaurantName": "...", "categories": ["Tiffin"], "items": [ ... ] }'></textarea>
+          <ul class="form-error" id="import-errors" role="alert" hidden></ul>
+          <button type="submit" class="btn btn-primary">Validate &amp; Publish Menu</button>
+        </form>
+      </details>
+    </main>
+
+    <!-- Staff code -->
+    <main class="workspace" id="view-code" hidden>
+      <div class="page-heading">
+        <div>
+          <p class="kicker">OWNER TOOLS&nbsp; /&nbsp; RESTAURANT PORTAL</p>
+          <h1>Staff code</h1>
+          <p class="muted">Give staff access to Quick Billing without sharing your owner sign-in.</p>
+        </div>
+        <span class="tag">Owner only</span>
+      </div>
+      <div class="code-grid">
+        <section class="card code-card">
+          <div class="card-heading">
+            <p class="kicker" data-today-long></p>
+            <span class="code-status" id="code-status"></span>
+          </div>
+          <div>
+            <h2>Today’s staff code</h2>
+            <p class="muted">Share this 6-digit code with staff on duty.</p>
+          </div>
+          <output class="code-digits" id="code-digits"></output>
+          <hr>
+          <div class="code-rotation">
+            <div>
+              <p class="label" id="code-expiry"></p>
+              <p class="hint">Generating a new code replaces this one.</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="new-code">Generate New Code</button>
+          </div>
+        </section>
+        <aside class="card guide">
+          <p class="kicker green">SHIFT HANDOVER</p>
+          <h2>How staff sign in</h2>
+          <ol>
+            <li>Open the restaurant sign-in page.</li>
+            <li>Enter today’s code under Staff Access.</li>
+            <li>Continue to Quick Billing.</li>
+          </ol>
+          <hr>
+          <p class="muted">Menu Manager and Staff Code stay owner-only.</p>
+        </aside>
+      </div>
+    </main>
+
+    <footer class="portal-footer">
+      <span><span data-restaurant-name class="upper"></span>&nbsp; /&nbsp; COUNTER SERVICE</span>
+      <span class="upper" data-today></span>
+    </footer>
+  </div>
+
+  <dialog id="dish-dialog" aria-labelledby="dialog-title">
+    <form id="dish-form" novalidate>
+      <div class="card-heading">
+        <div>
+          <p class="kicker">MENU MANAGER</p>
+          <h2 id="dialog-title">Edit dish</h2>
+        </div>
+        <button type="button" class="btn btn-outline btn-small" data-close aria-label="Close">×</button>
+      </div>
+      <hr>
+      <label class="field">Dish name<input name="name" required maxlength="80"></label>
+      <label class="field">Short description<input name="description" maxlength="160"></label>
+      <div class="field-row">
+        <label class="field">Category<select name="category"></select></label>
+        <label class="field">Diet<select name="vegType">
+          <option value="veg">Veg</option>
+          <option value="nonveg">Non-Veg</option>
+          <option value="egg">Egg</option>
+        </select></label>
+        <label class="field">Price (₹)<input name="price" type="number" min="0" step="0.01" inputmode="decimal" required></label>
+      </div>
+      <label class="field" id="new-category-field" hidden>New category name<input name="newCategory" maxlength="40"></label>
+      <label class="check"><input type="checkbox" name="available"> Available to order</label>
+      <hr>
+      <h3>Dish photo</h3>
+      <div class="chips photo-modes" id="photo-modes" role="group" aria-label="Photo source">
+        <button type="button" data-mode="stock">Starter Gallery</button>
+        <button type="button" data-mode="upload">Upload Photo</button>
+        <button type="button" data-mode="none">No Photo</button>
+      </div>
+      <div data-panel="stock">
+        <input type="search" class="gallery-search" id="gallery-search" placeholder="Search photos" aria-label="Search starter photos">
+        <div class="gallery" id="gallery"></div>
+      </div>
+      <div data-panel="upload">
+        <input type="file" id="photo-file" accept="image/*" aria-label="Choose a photo">
+        <img class="upload-preview" id="upload-preview" alt="Selected dish photo" hidden>
+      </div>
+      <p class="hint">Choose a starter image, upload your own, or show a text-only row.</p>
+      <p class="form-error" id="dish-error" role="alert" hidden></p>
+      <hr>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-danger" id="delete-dish">Delete dish</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-outline" data-close>Cancel</button>
+        <button type="submit" class="btn btn-primary" id="save-dish">Save changes</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="receipt" aria-hidden="true"></div>
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script type="module" src="js/admin-auth.js"></script>
+</body>
+</html>
